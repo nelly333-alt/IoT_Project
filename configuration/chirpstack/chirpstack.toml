@@ -32,7 +32,7 @@
   #  * disable - Do not use TLS
   #  * prefer - Attempt to connect with TLS but allow sessions without
   #  * require - Require the use of TLS
-  dsn="postgresql://chirpstack:smartbuilding@postgres:5432/chirpstack?sslmode=disable"
+  dsn="postgresql://admin:admin@postgres:5432/smartbuildings?sslmode=disable"
 
   # Max open connections.
   #

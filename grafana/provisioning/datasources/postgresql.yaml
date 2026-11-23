@@ -1,0 +1,12 @@
+apiVersion: 1
+datasources:
+  - name: Postgres
+    type: postgres
+    url: ems-postgres:5432
+    user: admin
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      database: smartbuildings
+      sslmode: disable
+      postgresVersion: 1600

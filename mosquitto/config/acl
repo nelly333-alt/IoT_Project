@@ -5,7 +5,7 @@ user chirpstack
 topic readwrite #
 
 user nodered
-topic read application/#
+topic read application /#
 
 user sensor
-topic write sensor/#
+topic write sensor /#

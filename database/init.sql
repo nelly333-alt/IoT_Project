@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS ems_assets (
 -- =====================================================
 
 CREATE TABLE IF NOT EXISTS ems_measurements (
-    timestamp     TIMESTAMPTZ NOT NULL,
+    timestamp     TIMESTAMPTZ NOT NULL DEFAULT now(),
     site          TEXT NOT NULL,
     building      TEXT NOT NULL,
     asset_id      TEXT NOT NULL,
