@@ -9,6 +9,38 @@ Voor dit project hebben we verschillende diensten nodig. Al deze diensten apart 
 
 In dit document staan alle docker containers en hun doel beschreven.
 
+## Docker configuratie
+
+### Starten
+
+#### Stack starten
+
+```
+cd ~/IOT_PROJECT/IoT_Project
+docker compose up -d
+```
+
+#### Container starten
+
+```
+cd ~/IOT_PROJECT/IoT_Project
+docker compose up -d <container naam>
+```
+
+```
+CONTAINER ID   IMAGE                                    COMMAND                  CREATED      STATUS                PORTS                                         NAMES
+d6fe55f01796   nodered/node-red:latest                  "./entrypoint.sh"        5 days ago   Up 2 days (healthy)   127.0.0.1:1880->1880/tcp                      ems-nodered
+91236819f46c   grafana/grafana:latest                   "/run.sh"                6 days ago   Up 5 days             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp   ems-grafana
+1e30dd8fdef6   chirpstack/chirpstack:4                  "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp   iot_project-chirpstack-1
+4b26301e891c   timescale/timescaledb:latest-pg16        "docker-entrypoint.s…"   6 days ago   Up 5 days (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp   ems-postgres
+27e3f69fb307   redis:7-alpine                           "docker-entrypoint.s…"   6 days ago   Up 5 days             6379/tcp                                      iot_project-redis-1
+11e289a5a949   eclipse-mosquitto:2                      "/docker-entrypoint.…"   6 days ago   Up 5 days             0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp   mosquitto
+447c871d92c8   chirpstack/chirpstack-rest-api:4         "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp   iot_project-chirpstack-rest-api-1
+b49b7f69e788   chirpstack/chirpstack-gateway-bridge:4   "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:1700->1700/udp, [::]:1700->1700/udp   iot_project-chirpstack-gateway-bridge-1
+3758db5a4b41   chirpstack/chirpstack-gateway-bridge:4   "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp   iot_project-chirpstack-gateway-bridge-basicstation-1
+332e60bb8214   dpage/pgadmin4:latest                    "/entrypoint.sh"         6 days ago   Up 5 days             443/tcp, 127.0.0.1:5050->80/tcp               ems-pgadmin 
+```
+
 ## Diensten
 
 | dienst | omschrijving | poort |
@@ -32,186 +64,124 @@ Grafana krijgt data binnen van de database waarna je het kan visualiseren met ve
 ![Grafana paneel configuratie](./afbeeldingen/grafana/paneel_configuratie.png)
 *Grafana paneel configuratie*
 
-#### Docker configuratie
 
-| variabel | omschrijving | waarde |
-| --- | --- | ---
-| GF_SECURITY_ADMIN_USER | standaard admin gebruiker | admin
-| GF_SECURITY_ADMIN_PASSWORD | standaard admin wachtwoord | admin
-| POSTGRES_DB | postgres database | smartbuildings
-| GRAFANA_DB_PASSWORD | grafana's postgres wachtwoord | admin
 
-#### Container starten
+#### Configuratie
 
-Check met ``docker ps`` of grafana draait. Je zou iets zoals als dit moeten zien:
-```
-CONTAINER ID   IMAGE                                    COMMAND                  CREATED      STATUS                    PORTS                                         NAMES
-91236819f46c   grafana/grafana:latest                   "/run.sh"                4 days ago   Up 3 days                 0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp   ems-grafana
-```
-Start grafana met het volgende commando:
-```
+##### Provisioning
 
-cd ~/IOT_PROJECT/IoT_Project/docker-compose.yml
-docker compose up -d grafana
-```
-Als grafana goed gestart is kan je verder naar de configuratie.
+In ``grafana/provisioning/`` staan alle voorgeconfigureerde dashboards en datasources voor grafana. Deze kunnen niet worden aangepast via de grafana ui.
 
-#### Eerste configuratie
+De verbinding met de postgres database is geconfigureerd in ``grafana/provisioning/datasources/postgres.yaml``.
+En een voorbeeld dashboardis geconfigureerd in ``grafana/provisioning/dashboards/energie.json``.
 
-Open een browser en ga naar ``<docker-machine-ip>:3000`` en login met admin, admin.
-Je komt nu op de welkom pagina terecht. Met een het voor geconfureede dasboard.
+#### Gebruik
+
+Open een browser en ga naar ``<docker-machine-ip>:3000`` en login met admin, admin
+Je komt nu op de welkom pagina terecht. Met een het voor geconfigureerde dasboard.
 
 ![Grafana welkom pagina](./afbeeldingen/grafana/welkompagina.png)
 
-Click links boven het hamburger menu open, en click op "Connections" en dan op "View configured data sources" hier vindt je de geconfireerde data source uit ``grafana/provisioning/datasources/postgresql.yaml`` terug.
+Click links boven het hamburger menu open, en click op "Connections" en dan op "View configured data sources" hier vindt je de geconfigureerde datasource uit ``postgresql.yaml`` terug.
 
-volg de [grafana postgresql documentatie](https://grafana.com/docs/grafana/latest/datasources/postgres/template-variables/) om zelf nieuwe dashboards te maken.
+Volg de [grafana postgresql](https://grafana.com/docs/grafana/latest/datasources/postgres/template-variables/) en [postgresql select](https://www.postgresql.org/docs/current/sql-select.html) documentatie om zelf nieuwe dashboards te maken.
 
-services:
-  postgres:
-    image: timescale/timescaledb:latest-pg16
-    container_name: ems-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      TZ: UTC
+### Postgres
 
-      CHIRPSTACK_DB_PASSWORD: ${CHIRPSTACK_DB_PASSWORD}
-      NODERED_DB_PASSWORD: ${NODERED_DB_PASSWORD}
-      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
-      FABRIC_DB_PASSWORD: ${FABRIC_DB_PASSWORD}
-    ports:
-      - 5433:5432
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./configuration/postgresql/initdb/10_chirpstack.sh:/docker-entrypoint-initdb.d/10_chirpstack.sh:ro
-      - ./database/init.sql:/docker-entrypoint-initdb.d/20_ems_schema.sql:ro
-      - ./database/roles.sh:/docker-entrypoint-initdb.d/30_roles.sh:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+PostgreSQL, ook gekend als Postgres, is een gratis en open-source relatie database management systeem.
+Hier wordt alle sensor data opgeslagen, en later met SQL querys de data in grafana te visualiseren.
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: ems-pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-    ports:
-      - "127.0.0.1:5050:80"      # only reachable from the VM itself
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      postgres:
-        condition: service_healthy
+![postgres tabel](./afbeeldingen/postgres/ems_tabel.png)
+*Postgres tabel*
 
-  nodered:
-    image: nodered/node-red:latest
-    container_name: ems-nodered
-    restart: unless-stopped
-    ports:
-      - 127.0.0.1:1880:1880
-    volumes:
-      - nodered_data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
+#### Configuratie
 
-  grafana:
-    image: grafana/grafana:latest
-    container_name: ems-grafana
-    restart: unless-stopped
-    environment:
-      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
-    ports:
-      - 3000:3000
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
+##### init.sql
 
-  mosquitto:
-    container_name: mosquitto
-    image: eclipse-mosquitto:2
-    ports:
-      - "1883:1883"
-    volumes:
-      - ./mosquitto/config:/mosquitto/config:ro
-      - ./mosquitto/data:/mosquitto/data
-    restart: unless-stopped
+Alle commandos in ``database/init.sql`` worden uitgevoerd wanneer de server voor het eerst start. Hier maak je je eerste tabbellen en gebruikers aan.
 
-  chirpstack:
-    image: chirpstack/chirpstack:4
-    command: -c /etc/chirpstack
-    restart: unless-stopped
-    volumes:
-      - ./configuration/chirpstack:/etc/chirpstack
-    depends_on:
-      - postgres
-      - mosquitto
-      - redis
-    environment:
-      - MQTT_BROKER_HOST=mosquitto
-      - REDIS_HOST=redis
-      - POSTGRESQL_HOST=postgres
-    ports:
-      - "8080:8080"
+#### Gebruik
 
-  chirpstack-gateway-bridge:
-    image: chirpstack/chirpstack-gateway-bridge:4
-    restart: unless-stopped
-    ports:
-      - "1700:1700/udp"
-    volumes:
-      - ./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
-    environment:
-      - INTEGRATION__MQTT__AUTH__GENERIC__SERVERS=tcp://mosquitto:1883
-      - INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/event/{{ .EventType }}
-      - INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/state/{{ .StateType }}
-      - INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/command/#
-    depends_on:
-      - mosquitto
+...
 
-  chirpstack-gateway-bridge-basicstation:
-    image: chirpstack/chirpstack-gateway-bridge:4
-    restart: unless-stopped
-    command: -c /etc/chirpstack-gateway-bridge/chirpstack-gateway-bridge-basicstation-eu868.toml
-    ports:
-      - "3001:3001"
-    volumes:
-      - ./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
-    depends_on:
-      - mosquitto
+Volg de [offciele postgresql documentatie](https://www.postgresql.org/docs/current/index.html) om aan de slag te gaan met postgresql.
 
-  chirpstack-rest-api:
-    image: chirpstack/chirpstack-rest-api:4
-    restart: unless-stopped
-    command: --server chirpstack:8080 --bind 0.0.0.0:8090 --insecure
-    ports:
-      - "8090:8090"
-    depends_on:
-      - chirpstack
+### Node-RED
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: redis-server --save 300 1 --save 60 100 --appendonly no
-    volumes:
-      - redisdata:/data
+Node-RED wordt gebruikt om "flows" te maken die data van de sensor ontvangen, verwerken, valideren en dan naar de database sturen.
 
-volumes:
-  postgres_data:
-  nodered_data:
-  grafana_data:
-  redisdata:
-  pgadmin_data:
+![Node-RED flow](./afbeeldingen/nodered/demo_flow.png)
+*Node-RED flow*
+
+#### Gebruik
+
+...
+
+Bekijk het voorbeeld en volg de [offciele Node-RED documentatie](https://www.postgresql.org/docs/current/index.html).
+
+
+### Mosquitto
+
+Mosquitto wordt gebruikt om sensor data vanuit LoRa naar Node-RED te sturen.
+
+#### Configuratie
+
+De configuratie bestanden staan in ``mosquitto/config``
+
+```
+listener 1883
+allow_anonymous true
+#acl_file /mosquitto/config/acl
+
+persistence true
+persistence_location /mosquitto/data/
+log_dest stdout
+```
+
+##### mosquitto.conf
+
+In ``mosquitto.conf`` staan de instellingen voor de broker zelf.
+
+
+##### acl
+
+In ``acl``(acces control list) staat wie, wat naar waar mag doen.
+| gebruiker | machtingen | topic | beschrijving |
+| --- | --- | --- | ---
+| admin | lezen/schrijven | # | voor beheerder
+| chirpstack | schrijven  | metingen/# | sensordata schrijven
+| node-red | lezen/schrijven | metingen/# | sensordata lezen
+
+```
+user admin
+topic readwrite #
+
+user chirpstack
+topic readwrite #
+
+user nodered
+topic read application/#
+```
+
+
+
+
+### Chirpstack
+
+Chirpstack is een self-hosted LoRaWAN netwerk server. Dit wordt gebruikt om via een gateway LoRa berichten te ontvangen, om deze daarna naar een MQTT server te sturen zodat Node-RED ze kan ontvangen en verwerken.
+
+Ga naar ``...:8080`` om chirpstack te gebruiken.
+
+#### gateway-bridge
+
+...
+
+#### gateway-bridge-basicstation
+
+...
+
+#### rest-api
+
+...
+
+#### redis

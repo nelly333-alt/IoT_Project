@@ -5,8 +5,8 @@ datasources:
     url: ems-postgres:5432
     user: admin
     secureJsonData:
-      password: ${POSTGRES_PASSWORD}
+      password: $GRAFANA_DB_PASSWD
     jsonData:
-      database: smartbuildings
+      database: $POSTGRES_DB
       sslmode: disable
       postgresVersion: 1600
