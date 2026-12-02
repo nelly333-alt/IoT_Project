@@ -1,6 +1,5 @@
 # Smart Building - Provincie Antwerpen
 
-PoC en architectuur voor een schaalbare dataketen voor slim gebouwbeheer van DLOG in samenwerking met DICT.
 Sensor en metadata verzameld, opgeslagen, gevisualiseerd en gerapporteerd, met het oog op EPBD/BACS-conformiteit.
 
 ## Doel
@@ -14,20 +13,14 @@ Sensor en metadata verzameld, opgeslagen, gevisualiseerd en gerapporteerd, met h
 1. **Sensoren** sturen hun meetwaarden via LoRa naar de LoRaWAN-gateway.
 2. De gateway stuurt de data door naar **The Things Network (TTN)/ Chirpstack**, dat de LoRaWAN-berichten beheert.
 3. **Node-RED** ontvangt de data van TTN/Chripstack via MQTT, decodeert en valideert ze en zet ze om naar het gemeenschappelijke dataformaat.
-4. **PostgreSQL** slaat de metingen op als buffer voor real-time gebruik en tijdreeksen.
-5. **Grafana** leest uit PostgreSQL voor operationele dashboards en alarmen.
-6. **MS Fabric** is het centrale warehouse; **Power BI** maakt daarop de management en EPBD-rapporten.
-
-### Waarom PostgreSQL en MS Fabric
-PostgreSQL is het meestt geschikt voor transactioenele opslag, real-time buffering en efficiente verwerking van tijdreeksgegevens op edge-niveau.
-Microsoft Fabric blinkt uit in enterprise-analytics, BI-rapportage en de orkestratie van big data.
-Elk heeft zijn eigen voordelen, daarom gebruiken we ze allebei.
+4. **Ms Fabric** leest uit Nodered om dan in de warehouse KQL data te bewaren.
+5. **Grafana** Leest uit de warehouse voor operationele dashboards en alarmen.
+6. **Power BI** maakt daarop de management en EPBD-rapporten.
 
 ### Scope van de PoC
 | Onderdeel | Status |
 |--- |---| 
-|LoRa-sensoren en ESP32 -> gateway -> Chirpstack/TTN -> Node-RED -> PostgreSQL -> Grafana  | PoC |
-|PostgreSQL -> Ms Fabric -> Power BI | Uitbreiding|
+|LoRa-sensoren en ESP32 -> gateway -> Chirpstack/TTN -> Node-RED -> Fabric -> Grafana  | 
 
 
 ## Team
@@ -35,6 +28,6 @@ Elk heeft zijn eigen voordelen, daarom gebruiken we ze allebei.
 | Naam          |        Rol                          |
 |   ---         |        ---                          |
 | [Kelvin]      | [hardware/firmware ESP32]           |
-| [Nelly]       | [database/TimeScaleDB en Ms Fabric] | 
+| [Nelly]       | [Ms Fabric] | 
 | [Samuel]      | [Grafana en Nodered]                |
 | [Jesse-James] | [Power BI]                          |
