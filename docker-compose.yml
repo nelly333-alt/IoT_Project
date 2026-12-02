@@ -26,21 +26,6 @@ services:
       timeout: 5s
       retries: 10
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: ems-pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-    ports:
-      - "127.0.0.1:5050:80"      # only reachable from the VM itself
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      postgres:
-        condition: service_healthy
-
   nodered:
     image: nodered/node-red:latest
     container_name: ems-nodered
@@ -49,9 +34,6 @@ services:
       - 127.0.0.1:1880:1880
     volumes:
       - nodered_data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   grafana:
     image: grafana/grafana:latest
@@ -60,18 +42,18 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      DB_URL: ${DATABASE_CONNECTION_STRING}
+      DB_NAME: ${DATABASE_NAME}
+      TENANT_ID: ${AZURE_TENANT_ID}
+      GRAFANA_CLIENT_ID: ${GRAFANA_CLIENT_ID}
+      GRAFANA_CLIENT_SECRET: ${GRAFANA_CLIENT_SECRET}
     ports:
       - 3000:3000
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
-     # - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    # - ./grafana/dashboards:/etc/grafana/dashboards:ro
       - ./grafana/grafana.ini:/etc/grafana/grafana.ini
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   mosquitto:
     container_name: mosquitto

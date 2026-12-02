@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: MS-Fabric
+    type: mssql
+    url: ${DB_CONNECTION_STRING}
+    jsonData:
+      database: ${DB_NAME}
+      authenticationType: "Azure AD Authentication"
+      encrypt: "true"
+      azureCredentials:
+        authType: clientsecret
+        azureCloud: AzureCloud
+        tenantId: ${AZURE_TENANT_ID}
+        clientId: ${GRAFANA_CLIENT_ID}
+    secureJsonData:
+      azureClientSecret: ${GRAFANA_DB_SECRET}
