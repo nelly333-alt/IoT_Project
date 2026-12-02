@@ -16,4 +16,4 @@ nodered/data/lib/
 
 # IDE
 .idea/
-*.iml
+Provincie_Antwerpen_DB.iml
