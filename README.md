@@ -20,7 +20,7 @@ Sensor en metadata verzameld, opgeslagen, gevisualiseerd en gerapporteerd, met h
 ### Scope van de PoC
 | Onderdeel | Status |
 |--- |---| 
-|LoRa-sensoren en ESP32 -> gateway -> Chirpstack/TTN -> Node-RED -> Fabric -> Grafana  | 
+|LoRa-sensoren en ESP32 -> gateway -> Chirpstack/TTN -> Node-RED -> Fabric -> Grafana  | werkend | 
 
 
 ## Team
