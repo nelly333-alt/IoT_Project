@@ -5,7 +5,7 @@ datasources:
     url: ems-postgres:5432
     user: admin
     secureJsonData:
-      password: $GRAFANA_DB_PASSWD
+      password: $GRAFANA_DB_PASSWORD
     jsonData:
       database: $POSTGRES_DB
       sslmode: disable

@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: MSSQL
+    type: mssql
+    url: 6l7ibafqijxupghig2admghvuy-d6at7nqgug2exaobplys2jrilu.datawarehouse.fabric.microsoft.com
+    user: grafana
+    jsonData:
+      database: sample
+      maxOpenConns: 100
+      maxIdleConns: 100
+      maxIdleConnsAuto: true
+      connMaxLifetime: 14400
+      connectionTimeout: 0
+      encrypt: 'false'
+    secureJsonData:
+      password: 'Password!'

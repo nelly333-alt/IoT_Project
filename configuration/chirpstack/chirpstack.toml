@@ -142,7 +142,7 @@
   # is never exposed. Changing this secret will invalidate all login and API
   # tokens. The following command can be used to generate a random secret:
   #   openssl rand -base64 32
-  secret=""
+  secret="zfznqzLHnVaTzCdxhLsg2N7IDMtkS9O/QK+of8NLA/8="
 
 
 # Global gateway configuration.

@@ -29,7 +29,7 @@ Login
 
 Chirpstack
   username:Admin
-  Password:Admin
+  Password:Smartbuilding
 
 Grafana
    username: admin

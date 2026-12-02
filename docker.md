@@ -163,9 +163,6 @@ user nodered
 topic read application/#
 ```
 
-
-
-
 ### Chirpstack
 
 Chirpstack is een self-hosted LoRaWAN netwerk server. Dit wordt gebruikt om via een gateway LoRa berichten te ontvangen, om deze daarna naar een MQTT server te sturen zodat Node-RED ze kan ontvangen en verwerken.
