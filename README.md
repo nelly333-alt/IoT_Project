@@ -11,10 +11,6 @@ Proof of Concept voor het verzamelen, opslaan, visualiseren en rapporteren van s
 
 ## Architectuur
 
-### Scope van de PoC
-
-LoRa-sensoren en ESP32 → LoRaWAN-gateway → ChirpStack → Node-RED → Microsoft Fabric → Grafana en Power BI
-
 ```mermaid
 flowchart LR
     A[LoRa-sensoren<br/>en ESP32] -->|LoRa| B[LoRaWAN-gateway]

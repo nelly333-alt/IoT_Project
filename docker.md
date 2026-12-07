@@ -1,114 +1,142 @@
+# Docker-documentatie
 
-# docker documentatie
+## Inleiding
 
----------------------
+Voor dit project hebben we verschillende diensten nodig. Elke dienst apart installeren en draaien is veel werk en moeilijk te beheren. Met Docker Compose beschrijf je alle diensten in één bestand (`docker-compose.yml`). Daarmee kan je ze installeren, updaten, starten, stoppen en van een poort voorzien.
 
-## Inleiding:
+Dit document beschrijft alle Docker-containers en hun doel.
 
-Voor dit project hebben we verschillende diensten nodig. Al deze diensten apart instaleren en draaien is veel werk en moeilijk te beheren. Met docker kan je met een bestand alle diensten instaleren, updaten, stoppen, starten en een poort toewijzen.
+## Docker-configuratie
 
-In dit document staan alle docker containers en hun doel beschreven.
+### Beheer van de stack
 
-## Docker configuratie
+Voer onderstaande commando's uit op de server (`10.160.10.2`), in de projectmap:
 
-### Starten
-
-#### Stack starten
-
-```
+```bash
 cd ~/IOT_PROJECT/IoT_Project
-docker compose up -d
 ```
 
-#### Container starten
+| Actie                        | Commando                               |
+|------------------------------|----------------------------------------|
+| Volledige stack starten      | `docker compose up -d`                 |
+| Eén dienst starten           | `docker compose up -d <servicenaam>`   |
+| Stack stoppen                | `docker compose down`                  |
+| Status bekijken              | `docker compose ps`                    |
+| Logs van een dienst bekijken | `docker compose logs -f <servicenaam>` |
+| Alle servicenamen tonen      | `docker compose config --services`     |
 
-```
-cd ~/IOT_PROJECT/IoT_Project
-docker compose up -d <container naam>
-```
+> `<servicenaam>` is de naam van de dienst in `docker-compose.yml`, niet de containernaam. Met `docker compose config --services` zie je welke namen je kan invullen.
 
-```
-CONTAINER ID   IMAGE                                    COMMAND                  CREATED      STATUS                PORTS                                         NAMES
-d6fe55f01796   nodered/node-red:latest                  "./entrypoint.sh"        5 days ago   Up 2 days (healthy)   127.0.0.1:1880->1880/tcp                      ems-nodered
-91236819f46c   grafana/grafana:latest                   "/run.sh"                6 days ago   Up 5 days             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp   ems-grafana
-1e30dd8fdef6   chirpstack/chirpstack:4                  "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp   iot_project-chirpstack-1
-4b26301e891c   timescale/timescaledb:latest-pg16        "docker-entrypoint.s…"   6 days ago   Up 5 days (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp   ems-postgres
-27e3f69fb307   redis:7-alpine                           "docker-entrypoint.s…"   6 days ago   Up 5 days             6379/tcp                                      iot_project-redis-1
-11e289a5a949   eclipse-mosquitto:2                      "/docker-entrypoint.…"   6 days ago   Up 5 days             0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp   mosquitto
-447c871d92c8   chirpstack/chirpstack-rest-api:4         "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp   iot_project-chirpstack-rest-api-1
-b49b7f69e788   chirpstack/chirpstack-gateway-bridge:4   "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:1700->1700/udp, [::]:1700->1700/udp   iot_project-chirpstack-gateway-bridge-1
-3758db5a4b41   chirpstack/chirpstack-gateway-bridge:4   "/usr/bin/chirpstack…"   6 days ago   Up 5 days             0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp   iot_project-chirpstack-gateway-bridge-basicstation-1
-332e60bb8214   dpage/pgadmin4:latest                    "/entrypoint.sh"         6 days ago   Up 5 days             443/tcp, 127.0.0.1:5050->80/tcp               ems-pgadmin 
+### Overzicht van de containers
+
+Uitvoer van `docker ps` (ingekort):
+
+```text
+NAMES                                                    IMAGE                                    PORTS
+ems-nodered                                              nodered/node-red:latest                  127.0.0.1:1880->1880/tcp
+ems-grafana                                              grafana/grafana:latest                   0.0.0.0:3000->3000/tcp
+iot_project-chirpstack-1                                 chirpstack/chirpstack:4                  0.0.0.0:8080->8080/tcp
+iot_project-redis-1                                      redis:7-alpine                           6379/tcp
+mosquitto                                                eclipse-mosquitto:2                      0.0.0.0:1883->1883/tcp
+iot_project-chirpstack-rest-api-1                        chirpstack/chirpstack-rest-api:4         0.0.0.0:8090->8090/tcp
+iot_project-chirpstack-gateway-bridge-1                  chirpstack/chirpstack-gateway-bridge:4   0.0.0.0:1700->1700/udp
+iot_project-chirpstack-gateway-bridge-basicstation-1     chirpstack/chirpstack-gateway-bridge:4   0.0.0.0:3001->3001/tcp
 ```
 
 ## Diensten
 
-| dienst | omschrijving | poort |
-| --- | --- | ---
-| Grafana | | 3000
-| Postgres |  | 5432
-| Node-RED |  | 1880
-| Mosquitto | | 1883
-| Chirpstack | | 8080
-| Chirpstack-rest-api | | 8090
-| chirpstack-gateway-bridge |  | 1700
+| Dienst                                    | Omschrijving                                              | Poort (host)        |
+|-------------------------------------------|-----------------------------------------------------------|---------------------|
+| Grafana                                   | Visualisatie van data in dashboards                       | 3000                |
+| Node-RED                                  | Verwerking en validatie van sensordata via flows          | 1880 (enkel lokaal) |
+| Mosquitto                                 | MQTT-broker tussen ChirpStack en Node-RED                 | 1883                |
+| ChirpStack                                | LoRaWAN-netwerkserver                                     | 8080                |
+| ChirpStack REST API                       | REST-interface voor de ChirpStack-API                     | 8090                |
+| ChirpStack Gateway Bridge                 | Ontvangt gatewaydata via UDP (Semtech packet forwarder)   | 1700/udp            |
+| ChirpStack Gateway Bridge (Basic Station) | Ontvangt gatewaydata via Basic Station (WebSocket)        | 3001                |
+| Redis                                     | Cache voor ChirpStack                                     | 6379 (intern)       |
+
+> Diensten met "enkel lokaal" zijn gekoppeld aan `127.0.0.1` en dus niet rechtstreeks bereikbaar via het IP-adres van de server. Gebruik hiervoor de SSH-tunnel (zie de sectie *Toegang tot de services*).
 
 ### Grafana
 
-Grafana is analytische software, die wij gebruiken om data te visualiseren.
-Grafana krijgt data binnen van de database waarna je het kan visualiseren met verschillende panelen en visualisaties.
+Grafana is analysesoftware die we gebruiken om data te visualiseren. Grafana haalt data op uit de database en toont ze in verschillende panelen en visualisaties.
 
-![Grafana demo dasboard](./afbeeldingen/grafana/demo_dashboard.png)
-*Grafana demo dasboard*
+![Grafana demodashboard](./afbeeldingen/grafana/demo_dashboard.png)
+*Grafana demodashboard*
 
-![Grafana paneel configuratie](./afbeeldingen/grafana/paneel_configuratie.png)
-*Grafana paneel configuratie*
-
-
+![Grafana paneelconfiguratie](./afbeeldingen/grafana/paneel_configuratie.png)
+*Grafana paneelconfiguratie*
 
 #### Configuratie
 
 ##### Provisioning
 
-In ``grafana/provisioning/`` staan alle voorgeconfigureerde dashboards en datasources voor grafana. Deze kunnen niet worden aangepast via de grafana ui.
+In `grafana/provisioning/` staan alle voorgeconfigureerde dashboards en datasources. Deze kunnen niet via de Grafana-interface worden aangepast.
 
-De verbinding met de postgres database is geconfigureerd in ``grafana/provisioning/datasources/postgres.yaml``.
-En een voorbeeld dashboardis geconfigureerd in ``grafana/provisioning/dashboards/energie.json``.
+- De verbinding met de PostgreSQL-database staat in `grafana/provisioning/datasources/postgres.yaml`.
+- Een voorbeelddashboard staat in `grafana/provisioning/dashboards/energie.json`.
 
 #### Gebruik
 
-Open een browser en ga naar ``<docker-machine-ip>:3000`` en login met admin, admin
-Je komt nu op de welkom pagina terecht. Met een het voor geconfigureerde dasboard.
+1. Open een browser en ga naar `http://10.160.10.2:3000` (of `http://localhost:3000` via de SSH-tunnel).
+2. Log in met de gebruikersnaam en het wachtwoord van het project (vraag ze aan het team).
+3. Je komt op de welkomstpagina met het voorgeconfigureerde dashboard.
 
-![Grafana welkom pagina](./afbeeldingen/grafana/welkom_pagina.png)
+![Grafana welkomstpagina](./afbeeldingen/grafana/welkom_pagina.png)
 
-Click links boven het hamburger menu open, en click op "Connections" en dan op "View configured data sources" hier vindt je de geconfigureerde datasource uit ``postgresql.yaml`` terug.
+Om de datasource te bekijken: klik linksboven op het hamburgermenu, kies **Connections** en daarna **View configured data sources**. Daar vind je de datasource uit `postgres.yaml` terug.
 
-Volg de [grafana postgresql](https://grafana.com/docs/grafana/latest/datasources/postgres/template-variables/) documentatie om nieuwe dashboards te maken.
+Volg de [Grafana PostgreSQL-documentatie](https://grafana.com/docs/grafana/latest/datasources/postgres/template-variables/) om nieuwe dashboards te maken.
 
 ### Node-RED
 
-Node-RED wordt gebruikt om "flows" te maken die data van de sensor ontvangen, verwerken, valideren en dan naar de database sturen.
+Node-RED wordt gebruikt om flows te maken die sensordata ontvangen, verwerken, valideren en doorsturen naar de volgende schakel in de keten.
 
 ![Node-RED flow](./afbeeldingen/nodered/demo_flow.png)
 *Node-RED flow*
 
 #### Gebruik
 
-...
+Node-RED is enkel bereikbaar via de SSH-tunnel:
 
-Bekijk het voorbeeld en volg de [offciele Node-RED documentatie](https://www.postgresql.org/docs/current/index.html).
+1. Start de tunnel op je eigen computer: `ssh -N smartbuilding`.
+2. Open `http://localhost:1880` in je browser.
 
+De flow is opgebouwd uit vier stappen:
+
+| Stap          | Node                  |                  Taak                                                                  |
+|---------------|-----------------------|----------------------------------------------------------------------------------------|
+| 1. Ontvangen  | `mqtt in`             | Luistert op de Mosquitto-broker naar de uplinkberichten van ChirpStack                 |
+| 2. Decoderen  | `json` + `function`   | Zet het bericht om naar een JavaScript-object en haalt de meetwaarden eruit            |
+| 3. Valideren  | `switch` / `function` | Controleert of de velden aanwezig zijn en binnen een geldig bereik liggen              |
+| 4. Doorsturen | database-node         | Schrijft de gevalideerde meting in het gemeenschappelijke dataformaat naar de database |
+
+**Instellingen van de MQTT-node:**
+
+| Veld   | Waarde                                                       |
+|--------|--------------------------------------------------------------|
+| Server | `mosquitto` (containernaam, poort `1883`)                    |
+| Topic  | `application/+/device/+/event/up`                            |
+| QoS    | `0` of `1`                                                   |
+
+> `+` is een wildcard voor één niveau. Dit topic ontvangt dus de uplinks van alle applicaties en devices. Voor één bepaald device vervang je de tweede `+` door de DevEUI.
+
+Bekijk het voorbeeld en volg de [officiële Node-RED-documentatie](https://nodered.org/docs/).
 
 ### Mosquitto
 
-Mosquitto wordt gebruikt om sensor data vanuit LoRa naar Node-RED te sturen.
+Mosquitto is de MQTT-broker. ChirpStack publiceert de sensordata hierop, waarna Node-RED ze ontvangt.
 
 #### Configuratie
 
-De configuratie bestanden staan in ``mosquitto/config``
+De configuratiebestanden staan in `mosquitto/config`.
 
-```
+##### mosquitto.conf
+
+In `mosquitto.conf` staan de instellingen voor de broker zelf:
+
+```conf
 listener 1883
 allow_anonymous true
 #acl_file /mosquitto/config/acl
@@ -118,21 +146,17 @@ persistence_location /mosquitto/data/
 log_dest stdout
 ```
 
-##### mosquitto.conf
-
-In ``mosquitto.conf`` staan de instellingen voor de broker zelf.
-
-
 ##### acl
 
-In ``acl``(acces control list) staat wie, wat naar waar mag doen.
-| gebruiker | machtingen | topic | beschrijving |
-| --- | --- | --- | ---
-| admin | lezen/schrijven | # | voor beheerder
-| chirpstack | schrijven  | metingen/# | sensordata schrijven
-| node-red | lezen/schrijven | metingen/# | sensordata lezen
+In het `acl`-bestand (access control list) staat wie wat op welk topic mag doen.
 
-```
+| Gebruiker  | Rechten         | Topic           | Beschrijving          |
+|------------|-----------------|-----------------|-----------------------|
+| admin      | lezen/schrijven | `#`             | Beheerder             |
+| chirpstack | lezen/schrijven | `#`             | Sensordata publiceren |
+| nodered    | lezen           | `application/#` | Sensordata ontvangen  |
+
+```conf
 user admin
 topic readwrite #
 
@@ -143,22 +167,87 @@ user nodered
 topic read application/#
 ```
 
-### Chirpstack
+> **Let op:** de regel `acl_file` staat momenteel in commentaar en `allow_anonymous` staat op `true`. De ACL is dus niet actief en iedereen kan zonder login verbinden.
 
-Chirpstack is een self-hosted LoRaWAN netwerk server. Dit wordt gebruikt om via een gateway LoRa berichten te ontvangen, om deze daarna naar een MQTT server te sturen zodat Node-RED ze kan ontvangen en verwerken.
+### ChirpStack
 
-Ga naar ``...:8080`` om chirpstack te gebruiken.
+ChirpStack is een self-hosted LoRaWAN-netwerkserver. Via een gateway ontvangt ChirpStack LoRa-berichten en stuurt die door naar de MQTT-broker, zodat Node-RED ze kan ontvangen en verwerken.
 
-#### gateway-bridge
+Ga naar `http://10.160.10.2:8080` (of `http://localhost:8080` via de SSH-tunnel) om ChirpStack te gebruiken.
 
-...
+De keten binnen ChirpStack ziet er zo uit:
 
-#### gateway-bridge-basicstation
+```text
+Gateway → Gateway Bridge → Mosquitto (MQTT) → ChirpStack → Mosquitto (MQTT) → Node-RED
+```
 
-...
+ChirpStack gebruikt PostgreSQL en Redis voor zijn eigen werking.
 
-#### rest-api
+#### Gateway Bridge
 
-...
+De Gateway Bridge zet de berichten van de LoRaWAN-gateway om naar MQTT, zodat ChirpStack ze kan verwerken. Deze container ontvangt data via het **Semtech UDP packet forwarder-protocol**.
 
-#### redis
+| Eigenschap | Waarde                                          |
+|------------|-------------------------------------------------|
+| Poort      | `1700/udp`                                      |
+| Protocol   | Semtech UDP                                     |
+| Output     | MQTT, naar Mosquitto                            |
+
+**Gateway instellen:** vul in de packet forwarder van de gateway het IP-adres van de server (`10.160.10.2`) in als server address en gebruik poort `1700` voor zowel upload als download.
+
+**Controleren of de gateway verbonden is:**
+
+```bash
+docker compose logs -f chirpstack-gateway-bridge
+```
+
+In ChirpStack zie je bij **Gateways** de laatst geziene tijd van de gateway.
+
+#### Gateway Bridge (Basic Station)
+
+Dit is een tweede Gateway Bridge, voor gateways die het **Basic Station-protocol** gebruiken. Dat protocol werkt via een WebSocket-verbinding in plaats van UDP, en ondersteunt beveiligde verbindingen.
+
+| Eigenschap | Waarde                                          |
+|------------|-------------------------------------------------|
+| Poort      | `3001/tcp`                                      |
+| Protocol   | LoRa Basics™ Station (WebSocket)                |
+| Output     | MQTT, naar Mosquitto                            |
+
+**Gateway instellen:** geef in de Basic Station-configuratie als LNS-URI `ws://10.160.10.2:3001` op.
+
+Gebruik per gateway één van beide bridges, afhankelijk van het protocol dat de gateway ondersteunt.
+
+#### REST API
+
+De REST API is een proxy voor de gRPC-API van ChirpStack. Daarmee kan je ChirpStack automatisch beheren vanuit scripts of andere applicaties, zoals het aanmaken van devices of het opvragen van gateways.
+
+| Eigenschap | Waarde                                      |
+|------------|---------------------------------------------|
+| Poort      | `8090`                                      |
+| URL        | `http://10.160.10.2:8090`                   |
+| Interface  | Swagger-pagina op de basis-URL              |
+
+**Gebruik:**
+
+1. Maak in ChirpStack een API-sleutel aan via **Network Server → API keys**.
+2. Stuur de sleutel mee in de header van elke aanvraag:
+
+```bash
+curl -H "Grpc-Metadata-Authorization: Bearer <api-sleutel>" \
+     "http://10.160.10.2:8090/api/gateways?limit=10"
+```
+
+#### Redis
+
+Redis is een snelle in-memory database. ChirpStack gebruikt Redis voor tijdelijke gegevens, zoals device-sessies en het ontdubbelen van berichten die door meerdere gateways tegelijk worden ontvangen.
+
+| Eigenschap | Waarde                                          |
+|------------|-------------------------------------------------|
+| Poort      | `6379` (enkel intern in het Docker-netwerk)     |
+| Toegang    | Alleen ChirpStack, niet van buiten bereikbaar   |
+
+Redis hoef je normaal niet te beheren. Bij problemen kan je de container herstarten:
+
+```bash
+docker compose restart redis
+```
