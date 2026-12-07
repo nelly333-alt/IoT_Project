@@ -3,6 +3,7 @@
 mosquitto/config/passwd
 configuration/chirpstack/region_eu868.toml
 nodered/data/flows_cred.json
+fabric/lakehouses/*
 
 # runtime data
 /data/
@@ -16,4 +17,3 @@ nodered/data/lib/
 
 # IDE
 .idea/
-Provincie_Antwerpen_DB.iml
