@@ -1,35 +1,47 @@
-# Smart Building - Provincie Antwerpen
 
-Sensor en metadata verzameld, opgeslagen, gevisualiseerd en gerapporteerd, met het oog op EPBD/BACS-conformiteit.
+# Smart Building – Provincie Antwerpen
 
-## Doel
+Proof of Concept voor het verzamelen, opslaan, visualiseren en rapporteren van sensordata en metadata van gebouwen, met het oog op conformiteit met **EPBD** (Energy Performance of Buildings Directive) en **BACS** (Building Automation and Control Systems).
 
-- Een architectuur uitwerken die als **Standaard** in meerdere gebouwen kan worden uitgerold.
-- Die architectuur vertalen naar een werkende **PoC** met de bestaande LoRaWAN-gateway en sensoren.
-- Alle data in een uniform dataformat opslaan, zodat Grafana en Power BI dezelfde bron gebruiken.
- 
-### Datastroom in het kort
+## Doelstellingen
 
-1. **Sensoren** sturen hun meetwaarden via LoRa naar de LoRaWAN-gateway.
-2. De gateway stuurt de data door naar **Chirpstack**, dat de LoRaWAN-berichten beheert.
-3. **Node-RED** ontvangt de data van Chripstack via MQTT, decodeert en valideert ze en zet ze om naar het gemeenschappelijke dataformaat.
-4. **Ms Fabric** leest uit Nodered om dan in de warehouse data te bewaren.
-5. **Grafana** Leest uit de warehouse voor operationele dashboards en alarmen.
-6. **Power BI** maakt daarop de management en EPBD-rapporten.
+- Een architectuur uitwerken die als **standaard** in meerdere gebouwen kan worden uitgerold.
+- Deze architectuur vertalen naar een werkende **PoC** met de bestaande LoRaWAN-gateway en sensoren.
+- Alle data opslaan in een **uniform dataformaat**, zodat Grafana en Power BI dezelfde bron gebruiken.
+
+## Architectuur
 
 ### Scope van de PoC
-LoRa-sensoren en ESP32 -> LoRaWAN -> Chirpstack -> Node-RED -> Fabric -> Grafana en PowerBI
 
+LoRa-sensoren en ESP32 → LoRaWAN-gateway → ChirpStack → Node-RED → Microsoft Fabric → Grafana en Power BI
+
+```mermaid
+flowchart LR
+    A[LoRa-sensoren<br/>en ESP32] -->|LoRa| B[LoRaWAN-gateway]
+    B --> C[ChirpStack]
+    C -->|MQTT| D[Node-RED]
+    D --> E[(Microsoft Fabric<br/>Data Warehouse)]
+    E --> F[Grafana]
+    E --> G[Power BI]
+```
+
+### Datastroom
+
+1. **Sensoren** sturen hun meetwaarden via LoRa naar de LoRaWAN-gateway.
+2. De **gateway** stuurt de data door naar **ChirpStack**, dat de LoRaWAN-berichten beheert.
+3. **Node-RED** ontvangt de data van ChirpStack via MQTT, decodeert en valideert ze en zet ze om naar het gemeenschappelijke dataformaat.
+4. **Microsoft Fabric** haalt de data op uit Node-RED en bewaart ze in het data warehouse.
+5. **Grafana** leest uit het warehouse en toont operationele dashboards en alarmen.
+6. **Power BI** bouwt daarop de management- en EPBD-rapporten.
 
 ## Team
 
-| Naam          |        Rol                          |
-|   ---         |        ---                          |
-| [Kelvin]      | [hardware]                          |
-| [Nelly]       | [Data Warehouse]                    | 
-| [Samuel]      | [Grafana en Nodered]                |
-| [Jesse-James] | [Power BI]                          |
-
+| Naam        | Rol                   |
+|-------------|-----------------------|
+| Kelvin      | Hardware              |
+| Nelly       | Data Warehouse        |
+| Samuel      | Grafana en Node-RED   |
+| Jesse-James | Power BI              |
 
 # Toegang tot de services
 
