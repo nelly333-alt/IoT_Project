@@ -80,31 +80,11 @@ En een voorbeeld dashboardis geconfigureerd in ``grafana/provisioning/dashboards
 Open een browser en ga naar ``<docker-machine-ip>:3000`` en login met admin, admin
 Je komt nu op de welkom pagina terecht. Met een het voor geconfigureerde dasboard.
 
-![Grafana welkom pagina](./afbeeldingen/grafana/welkompagina.png)
+![Grafana welkom pagina](./afbeeldingen/grafana/welkom_pagina.png)
 
 Click links boven het hamburger menu open, en click op "Connections" en dan op "View configured data sources" hier vindt je de geconfigureerde datasource uit ``postgresql.yaml`` terug.
 
-Volg de [grafana postgresql](https://grafana.com/docs/grafana/latest/datasources/postgres/template-variables/) en [postgresql select](https://www.postgresql.org/docs/current/sql-select.html) documentatie om zelf nieuwe dashboards te maken.
-
-### Postgres
-
-PostgreSQL, ook gekend als Postgres, is een gratis en open-source relatie database management systeem.
-Hier wordt alle sensor data opgeslagen, en later met SQL querys de data in grafana te visualiseren.
-
-![postgres tabel](./afbeeldingen/postgres/ems_tabel.png)
-*Postgres tabel*
-
-#### Configuratie
-
-##### init.sql
-
-Alle commandos in ``database/init.sql`` worden uitgevoerd wanneer de server voor het eerst start. Hier maak je je eerste tabbellen en gebruikers aan.
-
-#### Gebruik
-
-...
-
-Volg de [offciele postgresql documentatie](https://www.postgresql.org/docs/current/index.html) om aan de slag te gaan met postgresql.
+Volg de [grafana postgresql](https://grafana.com/docs/grafana/latest/datasources/postgres/template-variables/) documentatie om nieuwe dashboards te maken.
 
 ### Node-RED
 
