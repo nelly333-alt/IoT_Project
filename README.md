@@ -66,16 +66,12 @@ Host smartbuilding
     ServerAliveInterval 30
     ExitOnForwardFailure yes
 
-    # pgAdmin
-    LocalForward 5050 localhost:5050
     # Grafana
     LocalForward 3000 localhost:3000
     # Node-RED
     LocalForward 1880 localhost:1880
     # ChirpStack
     LocalForward 8080 localhost:8080
-    # PostgreSQL (DBeaver / psql)
-    LocalForward 5433 localhost:5433
     # MQTT (optioneel)
     LocalForward 1883 localhost:1883
 ```
