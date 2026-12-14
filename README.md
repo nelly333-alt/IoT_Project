@@ -86,3 +86,4 @@ Laat dit venster open staan zolang je de services gebruikt. Stoppen kan met `Ctr
 
 > Een tweede sessie openen met `ssh smartbuilding` mislukt. De poorten zijn dan al bezet en `ExitOnForwardFailure yes` breekt de verbinding af. Gebruik voor een gewone shell:
 > `ssh -o ClearAllForwardings=yes smartbuilding`
+
