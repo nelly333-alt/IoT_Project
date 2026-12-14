@@ -7,5 +7,5 @@ topic readwrite #
 user nodered
 topic read application/#
 
-user sensor
-topic write sensor/#
+user admin
+topic readwrite #

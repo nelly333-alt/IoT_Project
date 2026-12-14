@@ -1,7 +1,7 @@
 services:
   postgres:
-    image: timescale/timescaledb:latest-pg16
-    container_name: ems-postgres
+    image: postgres:16-alpine
+    container_name: chirpstack-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -9,52 +9,23 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       TZ: UTC
 
-      CHIRPSTACK_DB_PASSWORD: ${CHIRPSTACK_DB_PASSWORD}
-      NODERED_DB_PASSWORD: ${NODERED_DB_PASSWORD}
-      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
-      FABRIC_DB_PASSWORD: ${FABRIC_DB_PASSWORD}
-    ports:
-      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./configuration/postgresql/initdb/10_chirpstack.sh:/docker-entrypoint-initdb.d/10_chirpstack.sh:ro
-      - ./database/init.sql:/docker-entrypoint-initdb.d/20_ems_schema.sql:ro
-      - ./database/roles.sh:/docker-entrypoint-initdb.d/30_roles.sh:ro
+      - ./configuration/postgresql/initdb/10_chirpstack.sh:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
-
-  pgadmin:
-      image: dpage/pgadmin4:latest
-      container_name: ems-pgadmin
-      restart: unless-stopped
-      environment:
-        PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-        PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-      ports:
-        - "127.0.0.1:5050:80"      # only reachable from the VM itself
-      volumes:
-        - pgadmin_data:/var/lib/pgadmin
-      depends_on:
-        postgres:
-          condition: service_healthy
-
   nodered:
-    build:
-      context: ./nodered
-      dockerfile: Dockerfile
-    image: ems-nodered:local
+    image: nodered/node-red:latest
     container_name: ems-nodered
     restart: unless-stopped
     ports:
-      - "1880:1880"
+      - 127.0.0.1:1880:1880
     volumes:
       - nodered_data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
+
   grafana:
     image: grafana/grafana:latest
     container_name: ems-grafana
@@ -62,27 +33,18 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      DATABASE_URL: ${DATABASE_CONNECTION_STRING}
+      DB_NAME: ${DATABASE_NAME}
+      TENANT_ID: ${TENANT_ID}
+      GRAFANA_CLIENT_ID: ${GRAFANA_CLIENT_ID}
+      GRAFANA_CLIENT_SECRET: ${GRAFANA_CLIENT_SECRET}
     ports:
-      - "3000:3000"
+      - 3000:3000
     volumes:
       - grafana_data:/var/lib/grafana
-    depends_on:
-      postgres:
-        condition: service_healthy
-  homeassistant:
-    profiles: ["homeassistant"]
-    container_name: homeassistant
-    image: "ghcr.io/home-assistant/home-assistant:stable"
-    volumes:
-      - ./homeassistant/config:/config
-      - /etc/localtime:/etc/localtime:ro
-      - /run/dbus:/run/dbus:ro
-    restart: unless-stopped
-    stop_grace_period: 60s
-    privileged: true
-    network_mode: host
-    environment:
-      TZ: Europe/Amsterdam
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    # - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - ./grafana/grafana.ini:/etc/grafana/grafana.ini
 
   mosquitto:
     container_name: mosquitto
