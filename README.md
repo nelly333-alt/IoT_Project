@@ -1,4 +1,4 @@
-
+teams res: https://apbe.sharepoint.com/:f:/s/IOTProject-SmartbuildingsIoT/cgqH7ZlqUGrgRJcgrsyIpJznEgUBQhUMucb9oKH4v6UxDygk9A
 # Smart Building – Provincie Antwerpen
 
 Proof of Concept voor het verzamelen, opslaan, visualiseren en rapporteren van sensordata en metadata van gebouwen, met het oog op conformiteit met **EPBD** (Energy Performance of Buildings Directive) en **BACS** (Building Automation and Control Systems).
