@@ -32,12 +32,7 @@ flowchart LR
 
 ## Team
 
-| Naam          |        Rol                          |
-|   ---         |        ---                          |
-| [Kelvin]      | [hardware/firmware ESP32]           |
-| [Nelly]       | [database/TimeScaleDB en Ms Fabric] | 
-| [Samuel]      | [Grafana en Nodered]                |
-| [Jesse-James] | [Power BI en EPBD/BACS conformiteit]                          |
+
 | Naam        | Rol                   |
 |-------------|-----------------------|
 | Kelvin      | Hardware              |
