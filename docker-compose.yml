@@ -120,5 +120,4 @@ volumes:
   nodered_data:
   grafana_data:
   redisdata:
-  pgadmin_data:
 
